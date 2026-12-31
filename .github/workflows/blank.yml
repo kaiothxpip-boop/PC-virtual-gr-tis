@@ -1,0 +1,604 @@
+HTML
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#101b35">
+<title>KAIO VIRTUAL PC 3.0</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;color:white;font-family:Arial, sans-serif;
+ background:#071b3c;overflow:hidden;height:100dvh
+}
+button,input,textarea{font:inherit}
+button{
+ color:white;background:#1976d2;border:0;
+ border-radius:8px;padding:11px;cursor:pointer
+}
+button:active{opacity:.7}
+input,textarea{
+ width:100%;padding:12px;margin:7px 0;
+ background:#152b49;color:white;
+ border:1px solid #7188a8;border-radius:8px
+}
+#boot,#login{
+ position:fixed;inset:0;z-index:5000;
+ display:flex;align-items:center;justify-content:center;
+ flex-direction:column;text-align:center;
+ background:radial-gradient(circle,#164d8d,#07152d 75%);
+ padding:20px
+}
+#login{display:none}
+.logo{font-size:55px;margin-bottom:15px}
+.loginbox{
+ width:min(100%,350px);padding:25px;
+ background:#ffffff12;border:1px solid #ffffff35;
+ border-radius:18px;backdrop-filter:blur(20px)
+}
+#desktop{
+ display:none;height:calc(100dvh - 55px);
+ padding:15px;position:relative;
+ background:
+ radial-gradient(ellipse at 75% 35%,#298bdc99,transparent 45%),
+ linear-gradient(135deg,#06142e,#075a9c,#17245a)
+}
+.desktop-icons{display:flex;flex-direction:column;gap:8px}
+.dicon{
+ width:82px;text-align:center;padding:10px 3px;
+ border-radius:9px;font-size:12px;cursor:pointer
+}
+.dicon span{display:block;font-size:33px;margin-bottom:5px}
+.dicon:active{background:#ffffff30}
+.taskbar{
+ position:fixed;bottom:0;left:0;width:100%;height:55px;
+ background:#101b2eeF;backdrop-filter:blur(20px);
+ display:flex;align-items:center;justify-content:center;
+ gap:10px;z-index:1000;border-top:1px solid #ffffff30
+}
+.taskbar button{padding:9px 13px}
+#clock{font-size:13px}
+#start{
+ display:none;position:fixed;bottom:63px;left:50%;
+ transform:translateX(-50%);width:min(94%,400px);
+ background:#172b46f5;border:1px solid #ffffff44;
+ border-radius:16px;padding:18px;z-index:1100
+}
+.grid{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:9px
+}
+.grid button{min-height:70px}
+.window{
+ display:none;position:fixed;top:9%;left:5%;
+ width:90%;height:76%;z-index:100;
+ background:#152a46f5;border:1px solid #ffffff55;
+ border-radius:13px;overflow:hidden;
+ box-shadow:0 10px 35px #0009
+}
+.titlebar{
+ height:45px;background:#10213b;
+ display:flex;justify-content:space-between;
+ align-items:center;padding:0 12px;
+ touch-action:none
+}
+.titlebar button{padding:6px 12px}
+.content{
+ padding:15px;height:calc(100% - 45px);
+ overflow:auto
+}
+.item{
+ background:#ffffff12;border:1px solid #ffffff20;
+ padding:12px;border-radius:9px;margin:8px 0
+}
+.small{font-size:12px;color:#c1d4e9}
+#keyboard{
+ display:none;position:fixed;bottom:60px;left:2%;
+ width:96%;padding:9px;background:#172b46;
+ border-radius:12px;z-index:1300
+}
+.keys{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.keys button{padding:9px 0;font-size:12px}
+</style>
+</head>
+
+<body>
+
+<!-- INICIALIZAÇÃO -->
+<div id="boot">
+ <div class="logo">🖥️</div>
+ <h1>KAIO VIRTUAL PC</h1>
+ <p>ULTIMATE EDITION 3.0</p>
+ <p id="bootStatus">Iniciando sistema...</p>
+ <div style="width:180px;height:4px;background:#ffffff30;border-radius:9px">
+ <div id="progress" style="height:4px;width:0;background:#35aaff"></div>
+ </div>
+</div>
+
+<!-- LOGIN -->
+<div id="login">
+ <div class="logo">🖥️</div>
+ <h2>KAIO</h2>
+ <div class="loginbox">
+  <h3 id="loginTitle">Bem-vindo ao KAIO</h3>
+  <p id="loginDescription">Entre para acessar seu computador.</p>
+  <input id="password" type="password"
+  placeholder="Digite sua senha" autocomplete="current-password">
+  <button style="width:100%" id="loginButton" onclick="authenticate()">
+  Entrar
+  </button>
+  <p class="small" id="message"></p>
+ </div>
+</div>
+
+<!-- DESKTOP -->
+<div id="desktop">
+ <h3>KAIO VIRTUAL PC 3.0</h3>
+
+ <div class="desktop-icons">
+  <div class="dicon" onclick="openApp('computer')">
+  <span>💻</span>Meu PC</div>
+
+  <div class="dicon" onclick="openApp('files')">
+  <span>📁</span>Arquivos</div>
+
+  <div class="dicon" onclick="openApp('games')">
+  <span>🎮</span>Jogos</div>
+
+  <div class="dicon" onclick="openApp('notes')">
+  <span>📝</span>Bloco de notas</div>
+
+  <div class="dicon" onclick="openApp('browser')">
+  <span>🌐</span>Internet</div>
+
+  <div class="dicon" onclick="openApp('calculator')">
+  <span>🧮</span>Calculadora</div>
+
+  <div class="dicon" onclick="openApp('settings')">
+  <span>⚙️</span>Configurações</div>
+ </div>
+</div>
+
+<!-- MEU PC -->
+<div class="window" id="computer">
+ <div class="titlebar">
+  <span>💻 Meu Computador</span>
+  <button onclick="closeApp('computer')">✕</button>
+ </div>
+ <div class="content">
+  <h2>KAIO PC</h2>
+  <div class="item">Sistema: KAIO OS 3.0</div>
+  <div class="item">Interface: Windows 11 Style</div>
+  <div class="item">Usuário: KAIO</div>
+  <div class="item">Dispositivo: Android</div>
+  <div class="item">Modo: Desktop virtual</div>
+  <p class="small">Este é um ambiente simulado no navegador.</p>
+ </div>
+</div>
+
+<!-- ARQUIVOS -->
+<div class="window" id="files">
+ <div class="titlebar">
+  <span>📁 Explorador de Arquivos</span>
+  <button onclick="closeApp('files')">✕</button>
+ </div>
+ <div class="content">
+  <h2>Meus arquivos</h2>
+  <input id="filename" placeholder="Nome do arquivo">
+  <textarea id="filecontent" rows="4"
+  placeholder="Conteúdo do arquivo"></textarea>
+  <button onclick="saveFile()">Salvar arquivo</button>
+  <div id="filelist"></div>
+ </div>
+</div>
+
+<!-- JOGOS -->
+<div class="window" id="games">
+ <div class="titlebar">
+  <span>🎮 KAIO Gaming</span>
+  <button onclick="closeApp('games')">✕</button>
+ </div>
+ <div class="content">
+  <h2>Central Gamer</h2>
+
+  <div class="item">
+   <b>Poki</b><p>Jogos online gratuitos.</p>
+   <button onclick="go('https://poki.com/')">Abrir</button>
+  </div>
+
+  <div class="item">
+   <b>CrazyGames</b><p>Jogos no navegador.</p>
+   <button onclick="go('https://www.crazygames.com/')">Abrir</button>
+  </div>
+
+  <div class="item">
+   <b>GeForce NOW</b><p>Jogos via streaming.</p>
+   <button onclick="go('https://www.nvidia.com/geforce-now/')">Abrir</button>
+  </div>
+
+  <div class="item">
+   <b>Xbox Cloud Gaming</b><p>Streaming de jogos.</p>
+   <button onclick="go('https://www.xbox.com/play')">Abrir</button>
+  </div>
+
+  <p class="small">Disponibilidade e planos variam por serviço e região.</p>
+ </div>
+</div>
+
+<!-- NOTAS -->
+<div class="window" id="notes">
+ <div class="titlebar">
+  <span>📝 Bloco de Notas</span>
+  <button onclick="closeApp('notes')">✕</button>
+ </div>
+ <div class="content">
+  <h2>Minhas anotações</h2>
+  <textarea id="notepad" rows="12"
+  placeholder="Escreva aqui..."></textarea>
+  <button onclick="saveNotes()">Salvar notas</button>
+  <span id="noteStatus" class="small"></span>
+ </div>
+</div>
+
+<!-- NAVEGADOR -->
+<div class="window" id="browser">
+ <div class="titlebar">
+  <span>🌐 Navegador KAIO</span>
+  <button onclick="closeApp('browser')">✕</button>
+ </div>
+ <div class="content">
+  <h2>Internet</h2>
+  <input id="url" placeholder="Digite um site">
+  <button onclick="browse()">Acessar site</button>
+ </div>
+</div>
+
+<!-- CALCULADORA -->
+<div class="window" id="calculator">
+ <div class="titlebar">
+  <span>🧮 Calculadora</span>
+  <button onclick="closeApp('calculator')">✕</button>
+ </div>
+ <div class="content">
+  <input id="calcDisplay" value="0" readonly>
+  <div class="grid" id="calcButtons"></div>
+  <button onclick="calculate()" style="width:100%">= Resultado</button>
+  <button onclick="clearCalc()" style="width:100%">Limpar</button>
+ </div>
+</div>
+
+<!-- CONFIGURAÇÕES -->
+<div class="window" id="settings">
+ <div class="titlebar">
+  <span>⚙️ Configurações</span>
+  <button onclick="closeApp('settings')">✕</button>
+ </div>
+ <div class="content">
+  <h2>Personalização</h2>
+  <button onclick="theme(1)">Azul Windows</button>
+  <button onclick="theme(2)">Roxo</button>
+  <button onclick="theme(3)">Escuro</button>
+  <hr>
+  <button onclick="logout()">Bloquear computador</button>
+  <p class="small">KAIO VIRTUAL PC 3.0 Ultimate Edition</p>
+ </div>
+</div>
+
+<!-- MENU INICIAR -->
+<div id="start">
+ <h2>KAIO START</h2>
+ <input id="search" placeholder="Pesquisar aplicativos"
+ oninput="filterApps()">
+ <div class="grid" id="startGrid">
+  <button data-name="PC" onclick="openApp('computer')">💻<br>Meu PC</button>
+  <button data-name="Arquivos" onclick="openApp('files')">📁<br>Arquivos</button>
+  <button data-name="Jogos" onclick="openApp('games')">🎮<br>Jogos</button>
+  <button data-name="Notas" onclick="openApp('notes')">📝<br>Notas</button>
+  <button data-name="Internet" onclick="openApp('browser')">🌐<br>Internet</button>
+  <button data-name="Calculadora" onclick="openApp('calculator')">🧮<br>Calculadora</button>
+  <button data-name="Configurações" onclick="openApp('settings')">⚙️<br>Configurações</button>
+ </div>
+</div>
+
+<!-- TECLADO -->
+<div id="keyboard">
+ <div class="keys" id="keyGrid"></div>
+ <button onclick="toggleKeyboard()" style="width:100%">Fechar</button>
+</div>
+
+<!-- BARRA -->
+<div class="taskbar" id="taskbar" style="display:none">
+ <button onclick="toggleStart()">⊞</button>
+ <button onclick="toggleKeyboard()">⌨️</button>
+ <span id="clock">00:00</span>
+ <button onclick="logout()">🔒</button>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const appIds=[
+ 'computer','files','games','notes',
+ 'browser','calculator','settings'
+];
+
+let firstSetup=false;
+
+// SENHA LOCAL: HASH SHA-256
+async function hashPassword(password){
+ if(!crypto.subtle)throw Error(
+ 'Abra o projeto em um navegador seguro (HTTPS ou localhost).'
+ );
+ const data=new TextEncoder().encode(password);
+ const hash=await crypto.subtle.digest('SHA-256',data);
+ return Array.from(new Uint8Array(hash))
+ .map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+async function initialize(){
+ for(let i=0;i<=100;i+=10){
+ $('progress').style.width=i+'%';
+ await new Promise(r=>setTimeout(r,100));
+ }
+ $('boot').style.display='none';
+
+ firstSetup=!localStorage.getItem('kaio_password_hash');
+
+ $('loginTitle').textContent=firstSetup?
+ 'Criar acesso KAIO':'Bem-vindo de volta';
+ $('loginDescription').textContent=firstSetup?
+ 'Cadastre uma senha para proteger o acesso local.':
+ 'Digite sua senha para entrar.';
+ $('loginButton').textContent=firstSetup?
+ 'Cadastrar senha':'Entrar';
+ $('login').style.display='flex';
+ $('password').focus();
+}
+
+async function authenticate(){
+ const p=$('password').value;
+ if(p.length<6){
+ $('message').textContent='Use pelo menos 6 caracteres.';
+ return;
+ }
+
+ try{
+ const hash=await hashPassword(p);
+
+ if(firstSetup){
+ localStorage.setItem('kaio_password_hash',hash);
+ firstSetup=false;
+ enterDesktop();
+ }else{
+ if(hash!==localStorage.getItem('kaio_password_hash')){
+ $('message').textContent='Senha incorreta.';
+ $('password').value='';
+ return;
+ }
+ enterDesktop();
+ }
+ }catch(e){
+ $('message').textContent=e.message;
+ }
+}
+
+function enterDesktop(){
+ $('password').value='';
+ $('message').textContent='';
+ $('login').style.display='none';
+ $('desktop').style.display='block';
+ $('taskbar').style.display='flex';
+}
+
+function logout(){
+ appIds.forEach(id=>closeApp(id));
+ $('start').style.display='none';
+ $('desktop').style.display='none';
+ $('taskbar').style.display='none';
+ $('loginTitle').textContent='Bem-vindo de volta';
+ $('loginDescription').textContent='Digite sua senha para entrar.';
+ $('loginButton').textContent='Entrar';
+ $('login').style.display='flex';
+ $('password').focus();
+}
+
+function openApp(id){
+ appIds.forEach(a=>$(a).style.display='none');
+ $(id).style.display='block';
+ $('start').style.display='none';
+ if(id==='files')renderFiles();
+ if(id==='notes')loadNotes();
+}
+
+function closeApp(id){$(id).style.display='none'}
+
+function toggleStart(){
+ $('start').style.display=
+ $('start').style.display==='block'?'none':'block';
+}
+
+function go(url){window.open(url,'_blank','noopener')}
+
+function browse(){
+ let u=$('url').value.trim();
+ if(!u)return;
+ if(!/^https?:\/\//i.test(u))u='https://'+u;
+ try{
+ const parsed=new URL(u);
+ if(!['http:','https:'].includes(parsed.protocol))return;
+ go(parsed.href);
+ }catch(e){}
+}
+
+function theme(n){
+ const backgrounds={
+ 1:'radial-gradient(ellipse at 75% 35%,#298bdc99,transparent 45%),linear-gradient(135deg,#06142e,#075a9c,#17245a)',
+ 2:'linear-gradient(135deg,#260c52,#7137a5,#111d50)',
+ 3:'linear-gradient(135deg,#080808,#292929,#101c30)'
+ };
+ $('desktop').style.background=backgrounds[n];
+}
+
+function filterApps(){
+ let q=$('search').value.toLowerCase();
+ document.querySelectorAll('#startGrid button').forEach(b=>{
+ b.style.display=b.dataset.name.toLowerCase().includes(q)?
+ 'block':'none';
+ });
+}
+
+// ARQUIVOS LOCAIS DO APLICATIVO
+function getFiles(){
+ try{return JSON.parse(localStorage.getItem('kaio_files')||'[]')}
+ catch(e){return []}
+}
+
+function saveFile(){
+ let name=$('filename').value.trim();
+ let content=$('filecontent').value;
+ if(!name){alert('Digite o nome do arquivo.');return}
+ let files=getFiles();
+ files.push({name,content});
+ localStorage.setItem('kaio_files',JSON.stringify(files));
+ $('filename').value='';
+ $('filecontent').value='';
+ renderFiles();
+}
+
+function renderFiles(){
+ $('filelist').innerHTML='';
+ getFiles().forEach((f,i)=>{
+ let item=document.createElement('div');
+ item.className='item';
+ let title=document.createElement('b');
+ title.textContent='📄 '+f.name;
+ let open=document.createElement('button');
+ open.textContent='Abrir';
+ open.onclick=()=>{
+ $('filename').value=f.name;
+ $('filecontent').value=f.content;
+ };
+ let del=document.createElement('button');
+ del.textContent='Excluir';
+ del.onclick=()=>{
+ let files=getFiles();
+ files.splice(i,1);
+ localStorage.setItem('kaio_files',JSON.stringify(files));
+ renderFiles();
+ };
+ item.append(title,document.createElement('br'),open,del);
+ $('filelist').appendChild(item);
+ });
+}
+
+// NOTAS
+function loadNotes(){
+ $('notepad').value=localStorage.getItem('kaio_notes')||'';
+}
+function saveNotes(){
+ localStorage.setItem('kaio_notes',$('notepad').value);
+ $('noteStatus').textContent='Notas salvas!';
+}
+
+// CALCULADORA
+let expression='';
+const keys=['7','8','9','/','4','5','6','*','1','2','3','-','0','.','(',')','+','⌫'];
+
+keys.forEach(k=>{
+ let b=document.createElement('button');
+ b.textContent=k;
+ b.onclick=()=>{
+ if(k==='⌫')expression=expression.slice(0,-1);
+ else expression+=k;
+ $('calcDisplay').value=expression||'0';
+ };
+ $('calcButtons').appendChild(b);
+});
+
+function clearCalc(){
+ expression='';
+ $('calcDisplay').value='0';
+}
+
+function calculate(){
+ if(!/^[0-9+\-*/.() ]+$/.test(expression)){
+ $('calcDisplay').value='Erro';return;
+ }
+ try{
+ let result=Function('"use strict";return ('+expression+')')();
+ if(!Number.isFinite(result))throw Error();
+ expression=String(result);
+ $('calcDisplay').value=expression;
+ }catch(e){
+ $('calcDisplay').value='Erro';
+ expression='';
+ }
+}
+
+// TECLADO VIRTUAL
+let focusedInput=null;
+document.querySelectorAll('input,textarea').forEach(el=>{
+ el.addEventListener('focus',()=>focusedInput=el);
+});
+
+'1234567890QWERTYUIOPASDFGHJKLZXCVBNM'.split('').forEach(k=>{
+ let b=document.createElement('button');
+ b.textContent=k;
+ b.onclick=()=>{
+ if(!focusedInput)return;
+ focusedInput.setRangeText(k,focusedInput.selectionStart,
+ focusedInput.selectionEnd,'end');
+ focusedInput.dispatchEvent(new Event('input',{bubbles:true}));
+ };
+ $('keyGrid').appendChild(b);
+});
+
+function toggleKeyboard(){
+ $('keyboard').style.display=
+ $('keyboard').style.display==='block'?'none':'block';
+}
+
+// JANELAS ARRASTÁVEIS
+document.querySelectorAll('.window').forEach(w=>{
+ const bar=w.querySelector('.titlebar');
+ let moving=false,dx=0,dy=0;
+
+ bar.addEventListener('pointerdown',e=>{
+ if(e.target.closest('button'))return;
+ moving=true;
+ dx=e.clientX-w.offsetLeft;
+ dy=e.clientY-w.offsetTop;
+ bar.setPointerCapture(e.pointerId);
+ });
+
+ bar.addEventListener('pointermove',e=>{
+ if(!moving)return;
+ w.style.left=Math.max(0,Math.min(
+ innerWidth-w.offsetWidth,e.clientX-dx))+'px';
+ w.style.top=Math.max(0,Math.min(
+ innerHeight-w.offsetHeight-55,e.clientY-dy))+'px';
+ });
+
+ bar.addEventListener('pointerup',()=>moving=false);
+ bar.addEventListener('pointercancel',()=>moving=false);
+});
+
+// RELÓGIO
+function clock(){
+ $('clock').textContent=new Date().toLocaleTimeString(
+ 'pt-BR',{hour:'2-digit',minute:'2-digit'}
+ );
+}
+setInterval(clock,1000);
+clock();
+
+// ENTER PARA LOGIN
+$('password').addEventListener('keydown',e=>{
+ if(e.key==='Enter')authenticate();
+});
+
+initialize();
+</script>
+</body>
+</html>
